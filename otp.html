@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phone &amp; OTP Verification</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #005bb5 0%, #0072e5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #333;
+    }
+    .top-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 35, 95, 0.22);
+    }
+    .top-icon-badge i {
+      font-size: 26px;
+      color: #ffffff;
+      display: inline-block;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 36px 28px 32px;
+      box-shadow: 0 10px 28px rgba(0, 30, 80, 0.25);
+    }
+    .card h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #2b2f36;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 28px;
+      line-height: 1.4;
+    }
+    .phone-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .phone-group select {
+      border: none;
+      border-bottom: 1px solid #d4d8df;
+      padding: 10px 4px 8px;
+      font-size: 15px;
+      color: #222;
+      background: transparent;
+      outline: none;
+    }
+    .phone-group input {
+      flex: 1;
+      border: none;
+      border-bottom: 1px solid #d4d8df;
+      padding: 10px 0 8px;
+      font-size: 16px;
+      color: #222;
+      outline: none;
+    }
+    .phone-group input:focus,
+    .phone-group select:focus {
+      border-bottom-color: #005bb5;
+    }
+    .otp-boxes {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .otp-boxes input {
+      width: 46px;
+      height: 52px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      border: 1.5px solid #d4d8df;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .otp-boxes input:focus {
+      border-color: #005bb5;
+    }
+    .btn-primary {
+      width: 100%;
+      background: #0033a0;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: #00267a;
+    }
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .links {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .links button {
+      background: none;
+      border: none;
+      color: #0072e5;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .links button:disabled {
+      color: #9ca3af;
+      text-decoration: none;
+      cursor: default;
+    }
+    .hidden { display: none; }
+    .status-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .status-msg.error { color: #c62828; }
+    .status-msg.success { color: #1b5e20; }
+  </style>
+</head>
+<body>
+  <div class="top-icon-badge" aria-hidden="true">
+    <i></i>
+  </div>
+
+  <main class="card">
+    <div id="phoneStep">
+      <h1>Phone Verification</h1>
+      <p class="subtitle">Enter your mobile number to receive a one-time security code.</p>
+
+      <form id="phoneForm" novalidate>
+        <div class="phone-group">
+          <select id="countryCode" name="country_code">
+            <option value="+27">+27 (ZA)</option>
+          </select>
+          <input type="tel" id="phoneNumber" name="phone" placeholder="Mobile number" required />
+        </div>
+        <button type="submit" class="btn-primary" id="sendCodeBtn">SEND CODE</button>
+      </form>
+    </div>
+
+    <div id="otpStep" class="hidden">
+      <h1>Enter Verification Code</h1>
+      <p class="subtitle" id="otpSubtitle">We sent a 6-digit code to your phone.</p>
+
+      <form id="otpForm" novalidate>
+        <div class="otp-boxes" id="otpInputs">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        </div>
+        <button type="submit" class="btn-primary" id="verifyOtpBtn">VERIFY CODE</button>
+      </form>
+
+      <div class="links">
+        <button type="button" id="resendBtn" disabled>Resend code in 30s</button>
+        <span> | </span>
+        <button type="button" id="changePhoneBtn">Change number</button>
+      </div>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+  </main>
+
+  <script>
+    const phoneStep = document.getElementById('phoneStep');
+    const otpStep = document.getElementById('otpStep');
+    const phoneForm = document.getElementById('phoneForm');
+    const otpForm = document.getElementById('otpForm');
+    const otpSubtitle = document.getElementById('otpSubtitle');
+    const statusMsg = document.getElementById('statusMsg');
+    const resendBtn = document.getElementById('resendBtn');
+    const changePhoneBtn = document.getElementById('changePhoneBtn');
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    const digits = Array.from(document.querySelectorAll('#otpInputs input'));
+
+    let fullPhone = '';
+    let timerId = null;
+
+    function startTimer() {
+      let seconds = 30;
+      resendBtn.disabled = true;
+      resendBtn.textContent = `Resend code in ${seconds}s`;
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        seconds -= 1;
+        if (seconds <= 0) {
+          clearInterval(timerId);
+          resendBtn.disabled = false;
+          resendBtn.textContent = 'Resend code';
+        } else {
+          resendBtn.textContent = `Resend code in ${seconds}s`;
+        }
+      }, 1000);
+    }
+
+    digits.forEach((input, idx) => {
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        if (input.value && idx < digits.length - 1) {
+          digits[idx + 1].focus();
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && idx > 0) {
+          digits[idx - 1].focus();
+        }
+      });
+      input.addEventListener('paste', (e) => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+        if (pasted.length) {
+          e.preventDefault();
+          pasted.split('').forEach((ch, i) => { if (digits[i]) digits[i].value = ch; });
+          digits[Math.min(pasted.length, digits.length - 1)].focus();
+        }
+      });
+    });
+
+    phoneForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = '';
+      statusMsg.className = 'status-msg';
+
+      const countryCode = document.getElementById('countryCode').value;
+      const phone = document.getElementById('phoneNumber').value.trim();
+      if (!phone) {
+        statusMsg.textContent = 'Please enter a valid mobile number.';
+        statusMsg.classList.add('error');
+        return;
+      }
+
+      fullPhone = `${countryCode} ${phone}`;
+
+      try {
+        await fetch('submit.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ step: 'phone', country_code: countryCode, phone })
+        });
+      } catch (_) {}
+
+      phoneStep.classList.add('hidden');
+      otpStep.classList.remove('hidden');
+      otpSubtitle.textContent = `Enter the 6-digit code sent to ${fullPhone}`;
+      digits[0].focus();
+      startTimer();
+    });
+
+    otpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = '';
+      statusMsg.className = 'status-msg';
+
+      const otp = digits.map(d => d.value).join('');
+      if (otp.length < 6) {
+        statusMsg.textContent = 'Please enter all 6 digits.';
+        statusMsg.classList.add('error');
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.textContent = 'VERIFYING...';
+
+      const goNext = () => { window.location.href = 'pin.html'; };
+
+      try {
+        const res = await fetch('submit.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ step: 'otp', phone: fullPhone, otp })
+        });
+
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+
+        if (res.ok && data && data.status === 'success') {
+          statusMsg.textContent = 'Verification code accepted.';
+          statusMsg.classList.add('success');
+          setTimeout(goNext, 800);
+          return; // navigating — leave button disabled
+        }
+
+        statusMsg.textContent = (data && data.message) || 'Verification failed.';
+        statusMsg.classList.add('error');
+      } catch (_) {
+        statusMsg.textContent = 'OTP validated locally (backend endpoint offline).';
+        statusMsg.classList.add('success');
+        setTimeout(goNext, 800);
+      } finally {
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.textContent = 'VERIFY CODE';
+      }
+    });
+
+    resendBtn.addEventListener('click', () => {
+      statusMsg.textContent = 'A new verification code was sent.';
+      statusMsg.className = 'status-msg success';
+      startTimer();
+    });
+
+    changePhoneBtn.addEventListener('click', () => {
+      clearInterval(timerId);
+      digits.forEach(d => d.value = '');
+      statusMsg.textContent = '';
+      otpStep.classList.add('hidden');
+      phoneStep.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

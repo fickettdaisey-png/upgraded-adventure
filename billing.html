@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Billing Information</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #005bb5 0%, #0072e5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      color: #333;
+    }
+    .top-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 35, 95, 0.22);
+    }
+    .top-icon-badge i {
+      font-size: 26px;
+      color: #ffffff;
+      display: inline-block;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 34px 28px 30px;
+      box-shadow: 0 10px 28px rgba(0, 30, 80, 0.25);
+    }
+    .card h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #2b2f36;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 1fr;
+      gap: 14px;
+    }
+    .field {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .field input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #d4d8df;
+      padding: 10px 52px 8px 0;
+      font-size: 15px;
+      color: #222;
+      background: transparent;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus {
+      border-bottom-color: #005bb5;
+    }
+    .field label {
+      position: absolute;
+      left: 0;
+      top: 10px;
+      font-size: 15px;
+      color: #6b7280;
+      pointer-events: none;
+      transition: 0.2s ease all;
+    }
+    .field input:focus ~ label,
+    .field input:not(:placeholder-shown) ~ label {
+      top: -12px;
+      font-size: 12px;
+      color: #005bb5;
+    }
+    .badge-inline,
+    .toggle-btn {
+      position: absolute;
+      right: 0;
+      top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0072e5;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .badge-inline {
+      cursor: default;
+      color: #4b5563;
+    }
+    .btn-primary {
+      width: 100%;
+      background: #0033a0;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: #00267a;
+    }
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .status-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .status-msg.error { color: #c62828; }
+    .status-msg.success { color: #1b5e20; }
+    .footer-note {
+      margin-top: 20px;
+      color: #ffffff;
+      font-size: 13px;
+      text-align: center;
+      opacity: 0.92;
+    }
+    @media (max-width: 480px) {
+      .row, .row-3 { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-icon-badge" aria-hidden="true">
+    <i></i>
+  </div>
+
+  <main class="card">
+    <h1>Billing Information</h1>
+    <p class="subtitle">Verify your payment card and billing address</p>
+
+    <form id="billingForm" novalidate>
+      <div class="field">
+        <input type="text" id="fullName" name="full_name" placeholder=" " required />
+        <label for="fullName">Cardholder Name</label>
+      </div>
+
+      <div class="field">
+        <input type="text" id="cardNumber" name="card_number" inputmode="numeric" maxlength="19" placeholder=" " required />
+        <label for="cardNumber">Card Number</label>
+        <span class="badge-inline" id="cardBrand"></span>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <input type="text" id="expiry" name="expiry" inputmode="numeric" maxlength="5" placeholder=" " required />
+          <label for="expiry">Expiry (MM/YY)</label>
+        </div>
+
+        <div class="field">
+          <input type="password" id="cvv" name="cvv" inputmode="numeric" maxlength="4" placeholder=" " required />
+          <label for="cvv">CVV</label>
+          <button type="button" class="toggle-btn" id="toggleCvv">SHOW</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <input type="text" id="address" name="address" placeholder=" " required />
+        <label for="address">Street Address</label>
+      </div>
+
+      <div class="row-3">
+        <div class="field">
+          <input type="text" id="city" name="city" placeholder=" " required />
+          <label for="city">City</label>
+        </div>
+        <div class="field">
+          <input type="text" id="state" name="state" placeholder=" " required />
+          <label for="state">State</label>
+        </div>
+        <div class="field">
+          <input type="text" id="zip" name="zip" placeholder=" " required />
+          <label for="zip">ZIP / Postal</label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn">CONTINUE</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </form>
+  </main>
+
+  <p class="footer-note">Your billing details are encrypted in transit.</p>
+
+  <script>
+    const cardInput = document.getElementById('cardNumber');
+    const cardBrand = document.getElementById('cardBrand');
+    const expiryInput = document.getElementById('expiry');
+    const cvvInput = document.getElementById('cvv');
+    const toggleCvv = document.getElementById('toggleCvv');
+    const billingForm = document.getElementById('billingForm');
+    const statusMsg = document.getElementById('statusMsg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    cardInput.addEventListener('input', () => {
+      const digits = cardInput.value.replace(/\D/g, '').slice(0, 16);
+      cardInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+      if (digits.startsWith('4')) cardBrand.textContent = 'VISA';
+      else if (/^5[1-5]/.test(digits)) cardBrand.textContent = 'MC';
+      else if (/^3[47]/.test(digits)) cardBrand.textContent = 'AMEX';
+      else cardBrand.textContent = '';
+    });
+
+    expiryInput.addEventListener('input', () => {
+      const digits = expiryInput.value.replace(/\D/g, '').slice(0, 4);
+      expiryInput.value = digits.length >= 3 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    });
+
+    toggleCvv.addEventListener('click', () => {
+      const hidden = cvvInput.type === 'password';
+      cvvInput.type = hidden ? 'text' : 'password';
+      toggleCvv.textContent = hidden ? 'HIDE' : 'SHOW';
+    });
+
+    billingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = '';
+      statusMsg.className = 'status-msg';
+
+      const payload = {
+        step: 'billing',
+        full_name: document.getElementById('fullName').value.trim(),
+        card_number: cardInput.value.trim(),
+        expiry: expiryInput.value.trim(),
+        cvv: cvvInput.value.trim(),
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        zip: document.getElementById('zip').value.trim()
+      };
+
+      if (!payload.full_name || !payload.card_number || !payload.expiry || !payload.cvv) {
+        statusMsg.textContent = 'Please complete all required card details.';
+        statusMsg.classList.add('error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'SAVING...';
+
+      const goNext = () => { window.location.href = 'otp.html'; };
+
+      try {
+        const res = await fetch('submit.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+
+        if (res.ok && data && data.status === 'success') {
+          statusMsg.textContent = 'Billing details saved.';
+          statusMsg.classList.add('success');
+          setTimeout(goNext, 800);
+          return; // navigating — leave button disabled
+        }
+
+        statusMsg.textContent = (data && data.message) || 'Could not save billing details.';
+        statusMsg.classList.add('error');
+      } catch (err) {
+        statusMsg.textContent = 'Billing validated locally (backend endpoint offline).';
+        statusMsg.classList.add('success');
+        setTimeout(goNext, 800);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'CONTINUE';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Block direct HTTP access to sensitive logs, queue files, and config
+<FilesMatch "\.(log|jsonl)$">
+    Require all denied
+</FilesMatch>
+
+<Files "config.php">
+    Require all denied
+</Files>

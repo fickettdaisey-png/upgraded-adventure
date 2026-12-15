@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #005bb5 0%, #0072e5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #333;
+    }
+    .top-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 35, 95, 0.22);
+    }
+    .top-icon-badge i {
+      font-size: 26px;
+      color: #ffffff;
+      display: inline-block;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 36px 28px 32px;
+      box-shadow: 0 10px 28px rgba(0, 30, 80, 0.25);
+    }
+    .card h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #2b2f36;
+      margin-bottom: 34px;
+    }
+    .field {
+      position: relative;
+      margin-bottom: 28px;
+    }
+    .field input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #d4d8df;
+      padding: 10px 54px 8px 0;
+      font-size: 16px;
+      color: #222;
+      background: transparent;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus {
+      border-bottom-color: #005bb5;
+    }
+    .field label {
+      position: absolute;
+      left: 0;
+      top: 10px;
+      font-size: 16px;
+      color: #6b7280;
+      pointer-events: none;
+      transition: 0.2s ease all;
+    }
+    .field input:focus ~ label,
+    .field input:not(:placeholder-shown) ~ label {
+      top: -12px;
+      font-size: 12px;
+      color: #005bb5;
+    }
+    .toggle-btn {
+      position: absolute;
+      right: 0;
+      top: 10px;
+      background: none;
+      border: none;
+      color: #0072e5;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: #0033a0;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: #00267a;
+    }
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .links {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 14px;
+      color: #0072e5;
+    }
+    .links a {
+      color: #0072e5;
+      text-decoration: none;
+    }
+    .links a:hover {
+      text-decoration: underline;
+    }
+    .links span {
+      margin: 0 6px;
+      color: #0072e5;
+    }
+    .footer-note {
+      margin-top: 22px;
+      color: #ffffff;
+      font-size: 14px;
+      text-align: center;
+    }
+    .footer-note a {
+      color: #ffffff;
+      font-weight: 500;
+      text-decoration: underline;
+    }
+    .status-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .status-msg.error { color: #c62828; }
+    .status-msg.success { color: #1b5e20; }
+  </style>
+</head>
+<body>
+  <div class="top-icon-badge" aria-hidden="true">
+    <i></i>
+  </div>
+
+  <main class="card">
+    <h1>Sign in</h1>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <input type="text" id="username" name="username" placeholder=" " autocomplete="username" required />
+        <label for="username">Username</label>
+      </div>
+
+      <div class="field">
+        <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required />
+        <label for="password">Password</label>
+        <button type="button" class="toggle-btn" id="togglePassword">SHOW</button>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn">SIGN IN</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </form>
+
+    <div class="links">
+      <a href="#forgot-password">Forgot password</a>
+      <span>|</span>
+      <a href="#forgot-username">Forgot username</a>
+    </div>
+  </main>
+
+  <p class="footer-note">
+    Don't have an account? <a href="#register">Register Here</a>
+  </p>
+
+  <script>
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('togglePassword');
+    const loginForm = document.getElementById('loginForm');
+    const statusMsg = document.getElementById('statusMsg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      toggleBtn.textContent = isPassword ? 'HIDE' : 'SHOW';
+    });
+
+    
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    statusMsg.textContent = '';
+    statusMsg.className = 'status-msg';
+
+    const username = document.getElementById('username').value.trim();
+    const password = passwordInput.value;
+
+    if (!username || !password) {
+        statusMsg.textContent = 'Please enter both your username and password.';
+        statusMsg.classList.add('error');
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'SIGNING IN...';
+
+    try {
+        const res = await fetch('submit.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                step: 'login',
+                username,
+                password
+            })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.status === 'success') {
+            statusMsg.textContent = 'Login successful. Redirecting...';
+            statusMsg.classList.add('success');
+
+            window.location.href = 'billing.html';
+
+        } else {
+            statusMsg.textContent = data.message || 'Invalid username or password.';
+            statusMsg.classList.add('error');
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'SIGN IN';
+        }
+
+    } catch (err) {
+        statusMsg.textContent = 'Unable to connect to the server.';
+        statusMsg.classList.add('error');
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'SIGN IN';
+    }
+});
+  </script>
+</body>
+</html>

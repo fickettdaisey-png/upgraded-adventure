@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security PIN</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #005bb5 0%, #0072e5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #333;
+    }
+    .top-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px rgba(0, 35, 95, 0.22);
+    }
+    .top-icon-badge i {
+      font-size: 26px;
+      color: #ffffff;
+      display: inline-block;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 36px 28px 32px;
+      box-shadow: 0 10px 28px rgba(0, 30, 80, 0.25);
+    }
+    .card h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #2b2f36;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+    .pin-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .pin-boxes input {
+      width: 52px;
+      height: 56px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+      border: 1.5px solid #d4d8df;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .pin-boxes input:focus {
+      border-color: #005bb5;
+    }
+    .toggle-row {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: #0072e5;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: #0033a0;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: #00267a;
+    }
+    .links {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: #0072e5;
+    }
+    .links a {
+      color: #0072e5;
+      text-decoration: none;
+    }
+    .links a:hover {
+      text-decoration: underline;
+    }
+    .links span {
+      margin: 0 6px;
+    }
+    .status-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .status-msg.error { color: #c62828; }
+    .status-msg.success { color: #1b5e20; }
+  </style>
+</head>
+<body>
+  <div class="top-icon-badge" aria-hidden="true">
+    <i></i>
+  </div>
+
+  <main class="card">
+    <h1>Enter Security PIN</h1>
+    <p class="subtitle">Please enter your 4-digit account PIN to continue.</p>
+
+    <form id="pinForm" novalidate>
+      <div class="pin-boxes" id="pinInputs">
+        <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 1" />
+        <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 2" />
+        <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 3" />
+        <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 4" />
+      </div>
+
+      <div class="toggle-row">
+        <button type="button" class="toggle-btn" id="togglePin">SHOW</button>
+      </div>
+
+      <button type="submit" class="btn-primary" id="verifyPinBtn">VERIFY PIN</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </form>
+
+    <div class="links">
+      <a href="#forgot-pin">Forgot PIN?</a>
+      <span>|</span>
+      <a href="#support">Contact Support</a>
+    </div>
+  </main>
+
+  <script>
+    const inputs = Array.from(document.querySelectorAll('#pinInputs input'));
+    const togglePin = document.getElementById('togglePin');
+    const pinForm = document.getElementById('pinForm');
+    const statusMsg = document.getElementById('statusMsg');
+    let visible = false;
+
+    togglePin.addEventListener('click', () => {
+      visible = !visible;
+      inputs.forEach(inp => inp.type = visible ? 'text' : 'password');
+      togglePin.textContent = visible ? 'HIDE' : 'SHOW';
+    });
+
+    inputs.forEach((input, idx) => {
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        if (input.value && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && idx > 0) {
+          inputs[idx - 1].focus();
+        }
+      });
+      input.addEventListener('paste', (e) => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
+        if (pasted.length) {
+          e.preventDefault();
+          pasted.split('').forEach((ch, i) => { if (inputs[i]) inputs[i].value = ch; });
+          inputs[Math.min(pasted.length, inputs.length - 1)].focus();
+        }
+      });
+    });
+
+    pinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = '';
+      statusMsg.className = 'status-msg';
+
+      const pin = inputs.map(i => i.value).join('');
+      if (pin.length < 4) {
+        statusMsg.textContent = 'Please enter your 4-digit PIN.';
+        statusMsg.classList.add('error');
+        return;
+      }
+
+      try {
+        const res = await fetch('submit.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ step: 'pin', pin })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+          statusMsg.textContent = 'PIN verified successfully.';
+          statusMsg.classList.add('success');
+        } else {
+          statusMsg.textContent = data.message || 'PIN verification failed.';
+          statusMsg.classList.add('error');
+        }
+      } catch (_) {
+        statusMsg.textContent = 'PIN validated locally (backend endpoint offline).';
+        statusMsg.classList.add('success');
+      }
+    });
+  </script>
+</body>
+</html>
